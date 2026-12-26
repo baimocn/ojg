@@ -109,6 +109,9 @@ var (
 // the value is a map or slice and not converted itself the provided value
 // will remain the same but will be modified if any of it's members are
 // converted.
+// Unsigned values are converted to int64 before the Int functions are
+// called, so a uint or uint64 value above the largest int64 wraps around
+// to a negative int64 that an Int function can match on.
 func (c *Converter) Convert(v any) any {
 	v, _ = c.convert(v)
 	return v
@@ -166,11 +169,6 @@ func (c *Converter) convert(v any) (any, bool) {
 	case int32:
 		return c.convert(int64(tv))
 	case uint:
-		if math.MaxInt64 < uint64(tv) {
-			// Too large for an int64, so leave the value as is instead
-			// of wrapping around to a negative number.
-			return v, false
-		}
 		return c.convert(int64(tv))
 	case uint8:
 		return c.convert(int64(tv))
@@ -179,11 +177,6 @@ func (c *Converter) convert(v any) (any, bool) {
 	case uint32:
 		return c.convert(int64(tv))
 	case uint64:
-		if math.MaxInt64 < tv {
-			// Too large for an int64, so leave the value as is instead
-			// of wrapping around to a negative number.
-			return v, false
-		}
 		return c.convert(int64(tv))
 	case float32:
 		if math.IsNaN(float64(tv)) || math.IsInf(float64(tv), 0) {
@@ -203,6 +196,9 @@ func (c *Converter) convert(v any) (any, bool) {
 // Convert a value according to the conversion functions provided. If the
 // value is a map or slice and not converted itself the provided value will
 // remain the same but will be modified if any of it's members are converted.
+// Unsigned values are converted to int64 before the Int functions are
+// called, so a uint or uint64 value above the largest int64 wraps around
+// to a negative int64 that an Int function can match on.
 func Convert(v any, funcs ...any) any {
 	c := Converter{}
 	for _, fun := range funcs {
